@@ -480,3 +480,5 @@ h3,.card h3,.compromisso h3,.contacto h3,.grupo-cab h3,.noticia-corpo h3,.aviso 
 .nao{color:#c62828}
 .base-legal{display:block;margin-top:6px;font-size:.88rem;color:var(--soft)}
 .base-legal a{font-weight:600}
+.ligacao-seta{font-weight:600;text-decoration:none}
+.ligacao-seta:hover{text-decoration:underline}

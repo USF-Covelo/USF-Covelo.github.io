@@ -11,7 +11,7 @@ const LINGUAS = [
 ];
 /* Versão dos ficheiros: mude este número sempre que atualizar o site,
    para os navegadores irem buscar os ficheiros novos (e não os antigos guardados). */
-const VERSAO = "20261119c";
+const VERSAO = "20261123a";
 let LINGUA = "pt-PT";
 try { LINGUA = sessionStorage.getItem("lingua") || "pt-PT"; } catch (_) {}
 if (!LINGUAS.some(l => l[0] === LINGUA)) LINGUA = "pt-PT";
@@ -24,8 +24,8 @@ const CONFIG = {
   telefone: "22 557 4810",
   telefoneLink: "+351225574810",
   email: "usf.covelo@ulssjoao.min-saude.pt",
-  morada: "Rua Faria Guimarães, 915-931",
-  codigoPostal: "4200 Porto",
+  morada: "Rua Faria Guimarães, 915/931",
+  codigoPostal: "4200-292 Porto",
   horario: "Segunda a sexta, 08h00 – 20h00",
   // Livro de Reclamações e Elogios (página da Entidade Reguladora da Saúde)
   livroReclamacoes: "https://www.ers.pt/pt/utentes/reclamacoes/"

@@ -136,3 +136,10 @@ As traduções estão nos ficheiros `lingua-en.js`, `lingua-es.js`, `lingua-fr.j
 - O aviso de **nova conta** passou a usar o mesmo modelo e o mesmo formato (tabela) dos pedidos: Nome, N.º de utente, Telemóvel, E-mail, Médico de família e Data de criação. Usa o modelo `templatePedidos`; o modelo antigo (`templateId`) só é usado se o dos pedidos estiver vazio.
 - Os pedidos de **marcação** e de **medicação crónica** incluem agora o **telemóvel** do utente. Com sessão iniciada, vem da ficha; sem sessão (ou se a ficha não tiver telemóvel), o utente tem de o escrever.
 - O tipo de consulta "Consulta Aberta" deixou de aparecer no pedido de marcação (é marcada por telefone, no próprio dia).
+
+## 14. Consulta de Enfermagem (atualização de 23/11)
+
+- No pedido de marcação, o tipo de consulta tem agora o grupo **Consulta de Enfermagem** (tratamento de feridas, vacinação, consulta geral). Ao escolher uma destas, o campo "Médico de família" passa a **"Enfermeiro de família"**, com a lista de enfermeiros e as opções "Não tenho / Não sei o nome". Com sessão iniciada, é sugerido o enfermeiro da equipa do médico de família do utente.
+- A lista de enfermeiros vem da tabela `EQUIPAS` no topo de `conta.js` (2.ª coluna de cada linha). Se a equipa mudar, altere lá.
+- No e-mail aparece "Enfermeiro de família" em vez de "Médico de família" e o tipo de consulta (por exemplo, "Consulta de Enfermagem — Vacinação").
+- Morada atualizada: Rua Faria Guimarães, 915/931, 4200-292 Porto (em `site.js` → `morada` e `codigoPostal`, e nas páginas Início e Contactos).

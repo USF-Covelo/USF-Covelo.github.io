@@ -452,6 +452,51 @@ const ESPERA_ENTRE_PEDIDOS = 60 * 1000; // 1 minuto, para evitar envios repetido
 const escapar = v => String(v ?? "").replace(/[&<>"']/g, ch =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
+const SEM_ENFERMEIRO = "Não tenho enfermeiro de família";
+const NAO_SEI_ENFERMEIRO = "Não sei o nome do meu enfermeiro de família";
+const ENFERMEIROS = [...new Set(EQUIPAS.map(e => e[1]))];
+const enfermeiroDaEquipa = medico => (EQUIPAS.find(e => e[0] === medico) || [])[1] || "";
+
+function opcoesEnfermeiro(select) {
+  select.innerHTML =
+    '<option value="" disabled selected>Escolha uma opção</option>' +
+    '<optgroup label="Enfermeiros de família da USF Covelo">' +
+    ENFERMEIROS.map(n => `<option value="${n}">${n}</option>`).join("") + "</optgroup>" +
+    `<optgroup label="Outras opções"><option value="${SEM_ENFERMEIRO}">${SEM_ENFERMEIRO}</option><option value="${NAO_SEI_ENFERMEIRO}">${NAO_SEI_ENFERMEIRO}</option></optgroup>`;
+}
+
+/* Na marcação: consultas de enfermagem pedem o enfermeiro; as outras, o médico */
+const eEnfermagem = form => !!form.tipoConsulta && form.tipoConsulta.value.startsWith("Consulta de Enfermagem");
+
+function aplicarSugestao(form) {
+  const nota = document.getElementById("nota-medico");
+  const sugerido = form.dataset.medicoSugerido || "";
+  if (nota) nota.hidden = true;
+  if (!sugerido) return;
+  const enf = eEnfermagem(form);
+  const valor = enf ? enfermeiroDaEquipa(sugerido) : sugerido;
+  if (!valor) return;
+  form.medicoFamilia.value = valor;
+  if (nota) {
+    nota.textContent = enf
+      ? "Sugerido: é o enfermeiro da equipa do seu médico de família."
+      : form.dataset.origemSugestao === "historico"
+        ? "Sugerido: é o médico que escolheu mais vezes nos seus pedidos anteriores."
+        : "Sugerido: é o médico de família indicado no seu perfil.";
+    nota.hidden = false;
+  }
+}
+
+function mudarProfissional(form) {
+  const enf = eEnfermagem(form);
+  if (form.dataset.modo === (enf ? "enfermeiro" : "medico")) return;
+  form.dataset.modo = enf ? "enfermeiro" : "medico";
+  if (enf) opcoesEnfermeiro(form.medicoFamilia); else opcoesMedico(form.medicoFamilia);
+  const rotulo = document.getElementById("rotulo-profissional");
+  if (rotulo) rotulo.textContent = enf ? "Enfermeiro de família" : "Médico de família";
+  aplicarSugestao(form);
+}
+
 function opcoesMedico(select) {
   select.innerHTML =
     '<option value="" disabled selected>Escolha uma opção</option>' +
@@ -581,16 +626,9 @@ async function preencherComPerfil(form) {
     document.getElementById("nome-conta").textContent = p.nomeCompleto || "";
     atualizarCampoNome(form);
     const rec = medicoRecomendado(p);
-    if (rec.medico && !form.medicoFamilia.value) {
-      form.medicoFamilia.value = rec.medico;
-      const notaMedico = document.getElementById("nota-medico");
-      if (notaMedico) {
-        notaMedico.textContent = rec.origem === "historico"
-          ? "Sugerido: é o médico que escolheu mais vezes nos seus pedidos anteriores."
-          : "Sugerido: é o médico de família indicado no seu perfil.";
-        notaMedico.hidden = false;
-      }
-    }
+    form.dataset.medicoSugerido = rec.medico;
+    form.dataset.origemSugestao = rec.origem;
+    if (rec.medico && !form.medicoFamilia.value) aplicarSugestao(form);
     form.dataset.email = p.email || "";
     form.dataset.uid = u.uid;
     const nota = document.getElementById("nota-sessao");
@@ -604,6 +642,8 @@ function paginaPedido(pagina) {
   const msg = document.getElementById("msg-pedido");
   const ej = AUTH_CONFIG.emailjs;
   opcoesMedico(form.medicoFamilia);
+  form.dataset.modo = "medico";
+  if (form.tipoConsulta) form.tipoConsulta.addEventListener("change", () => mudarProfissional(form));
 
   if (!ej.serviceId || !ej.publicKey || !ej.templatePedidos) {
     const aviso = document.createElement("div");
@@ -667,7 +707,9 @@ function paginaPedido(pagina) {
     if (nome.split(" ").length < 2) erro = "Indique o nome completo (nome e apelido).";
     else if (!utenteValido(numeroUtente)) erro = "O n.º de utente deve ter exatamente 9 dígitos.";
     else if (!telemovelValido(telemovel)) erro = "Indique um número de telemóvel português válido (9 dígitos, começado por 91, 92, 93 ou 96).";
-    else if (!medico) erro = "Escolha o seu médico de família (ou uma das outras opções).";
+    else if (!medico) erro = eEnfermagem(form)
+      ? "Escolha o seu enfermeiro de família (ou uma das outras opções)."
+      : "Escolha o seu médico de família (ou uma das outras opções).";
     else if (receituario && !medicamentos.length) erro = "Indique pelo menos um medicamento.";
     else if (receituario && medicamentos.some(m => !m.nome || !m.dosagem || !m.quantidade)) {
       const i = medicamentos.findIndex(m => !m.nome || !m.dosagem || !m.quantidade);
@@ -688,7 +730,7 @@ function paginaPedido(pagina) {
       ["Nome", nome],
       ["N.º de utente", numeroUtente],
       ["Telemóvel", telemovel],
-      ["Médico de família", medico]
+      [eEnfermagem(form) ? "Enfermeiro de família" : "Médico de família", medico]
     ];
     if (!receituario) linhas.push(["Tipo de consulta", tipoConsulta || "Não indicado"]);
     if (receituario) linhas.push(["Envio das receitas", envio.map(v => v === "Papel" ? "Em papel" : v).join(", ")]);
