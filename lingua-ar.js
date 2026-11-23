@@ -498,7 +498,8 @@ window.TRADUCAO = {
  "Não sei o nome do meu enfermeiro de família": "لا أعرف اسم ممرض أسرتي",
  "Sugerido: é o enfermeiro da equipa do seu médico de família.": "مقترح: هو ممرض فريق طبيب أسرتك.",
  "Escolha o seu enfermeiro de família (ou uma das outras opções).": "اختر ممرض أسرتك (أو أحد الخيارات الأخرى).",
- "Preencha os dados abaixo e envie o pedido. O secretariado clínico trata da marcação com o seu médico ou enfermeiro de família. Os campos com * são obrigatórios.": "املأ البيانات أدناه وأرسل الطلب. سيتولى قسم الاستقبال حجز الموعد مع طبيب أسرتك أو ممرضها. الحقول المميزة بـ * إلزامية."
+ "Preencha os dados abaixo e envie o pedido. O secretariado clínico trata da marcação com o seu médico ou enfermeiro de família. Os campos com * são obrigatórios.": "املأ البيانات أدناه وأرسل الطلب. سيتولى قسم الاستقبال حجز الموعد مع طبيب أسرتك أو ممرضها. الحقول المميزة بـ * إلزامية.",
+ "Portaria n.º 377/2026/1, de 25 de agosto (Centros de Avaliação Médica e Psicológica das ULS).": "القرار الوزاري (Portaria) رقم 377/2026/1 الصادر في 25 أغسطس (مراكز التقييم الطبي والنفسي التابعة لوحدات الصحة المحلية)."
 },
  padroes: [
   [new RegExp("^Medicamento (\\d+)$"), "الدواء $1"],

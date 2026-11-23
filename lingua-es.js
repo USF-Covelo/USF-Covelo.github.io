@@ -498,7 +498,8 @@ window.TRADUCAO = {
  "Não sei o nome do meu enfermeiro de família": "No sé el nombre de mi enfermero de familia",
  "Sugerido: é o enfermeiro da equipa do seu médico de família.": "Sugerido: es el enfermero del equipo de su médico de familia.",
  "Escolha o seu enfermeiro de família (ou uma das outras opções).": "Elija su enfermero de familia (o una de las otras opciones).",
- "Preencha os dados abaixo e envie o pedido. O secretariado clínico trata da marcação com o seu médico ou enfermeiro de família. Os campos com * são obrigatórios.": "Rellene los datos y envíe la solicitud. La secretaría clínica gestionará la cita con su médico o enfermero de familia. Los campos con * son obligatorios."
+ "Preencha os dados abaixo e envie o pedido. O secretariado clínico trata da marcação com o seu médico ou enfermeiro de família. Os campos com * são obrigatórios.": "Rellene los datos y envíe la solicitud. La secretaría clínica gestionará la cita con su médico o enfermero de familia. Los campos con * son obligatorios.",
+ "Portaria n.º 377/2026/1, de 25 de agosto (Centros de Avaliação Médica e Psicológica das ULS).": "Portaria n.º 377/2026/1, de 25 de agosto (Centros de Evaluación Médica y Psicológica de las ULS)."
 },
  padroes: [
   [new RegExp("^Medicamento (\\d+)$"), "Medicamento $1"],

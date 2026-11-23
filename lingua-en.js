@@ -498,7 +498,8 @@ window.TRADUCAO = {
  "Não sei o nome do meu enfermeiro de família": "I don’t know my family nurse’s name",
  "Sugerido: é o enfermeiro da equipa do seu médico de família.": "Suggested: the nurse on your family doctor’s team.",
  "Escolha o seu enfermeiro de família (ou uma das outras opções).": "Choose your family nurse (or one of the other options).",
- "Preencha os dados abaixo e envie o pedido. O secretariado clínico trata da marcação com o seu médico ou enfermeiro de família. Os campos com * são obrigatórios.": "Fill in the details below and send your request. The front desk will book the appointment with your family doctor or nurse. Fields marked with * are required."
+ "Preencha os dados abaixo e envie o pedido. O secretariado clínico trata da marcação com o seu médico ou enfermeiro de família. Os campos com * são obrigatórios.": "Fill in the details below and send your request. The front desk will book the appointment with your family doctor or nurse. Fields marked with * are required.",
+ "Portaria n.º 377/2026/1, de 25 de agosto (Centros de Avaliação Médica e Psicológica das ULS).": "Ordinance (Portaria) No. 377/2026/1 of 25 August (Medical and Psychological Assessment Centres of the ULS)."
 },
  padroes: [
   [new RegExp("^Medicamento (\\d+)$"), "Medicine $1"],
