@@ -483,3 +483,15 @@ h3,.card h3,.compromisso h3,.contacto h3,.grupo-cab h3,.noticia-corpo h3,.aviso 
 .base-legal a:hover{color:var(--soft)}
 .ligacao-seta{font-weight:600;text-decoration:none}
 .ligacao-seta:hover{text-decoration:underline}
+
+/* ===== Educação para a Saúde: panfletos ===== */
+.panfletos{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.panfleto{display:flex;flex-direction:column;background:#fff;border:1px solid var(--bd);border-radius:var(--raio);overflow:hidden;text-decoration:none;color:var(--tx);box-shadow:var(--sombra);transition:border-color .15s,transform .15s}
+.panfleto:hover{border-color:var(--verde);transform:translateY(-2px);color:var(--tx)}
+.panfleto img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:top;border-bottom:1px solid var(--bd);background:#f4f2ec}
+.panfleto-texto{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px;flex:1}
+.panfleto-texto b{color:var(--azul);font-size:1rem;font-weight:600;line-height:1.3}
+.panfleto-texto small{color:var(--soft);font-size:.88rem;line-height:1.4}
+.panfleto-texto .ligacao-seta{margin-top:auto;padding-top:8px;color:var(--verde);font-size:.9rem}
+@media(max-width:1000px){.panfletos{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.panfletos{grid-template-columns:repeat(2,1fr);gap:14px}}
