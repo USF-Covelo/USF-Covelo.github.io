@@ -597,3 +597,32 @@ body.ed-painel-aberto{overflow:hidden}
 #ed-barra.recolhida .ed-recolher{transform:rotate(180deg)}
 .ed-grupo>.ed-b.ed-pequeno,.ed-form>.ed-b.ed-pequeno{align-self:flex-start}
 .mt-12{margin-top:12px}
+
+/* ===== ASPETO MAIS SÓBRIO (dez. 2026) =====
+   Menos cantos redondos, sombras e "pastilhas" coloridas atrás dos ícones;
+   linhas finas e cores lisas, mais perto de um site institucional. */
+:root{--raio:6px;--sombra:none}
+h1,h2,h3,h4{letter-spacing:0}
+.page-title{padding:38px 0 28px;background:#fff}
+.page-title:after,.page-title h1:after{display:none}
+.capa .sem-foto{background:#e4eedc}
+.capa.tem-foto:after{display:none}
+.acesso{border-radius:6px;box-shadow:0 1px 3px rgba(22,35,94,.12)}
+.acesso a .ico{width:28px;height:28px;padding:0;border-radius:0;background:none;color:var(--verde);stroke-width:1.6}
+.acesso a:hover{background:var(--verde-claro)}
+.acesso a:hover .ico{background:none;color:var(--verde)}
+.grupo-cab .icone{width:auto;height:auto;display:block;background:none;border-radius:0;margin-bottom:8px}
+.grupo-cab .icone .ico{width:26px;height:26px}
+.forma .ico{width:26px;height:26px;padding:0;border-radius:0;background:none}
+.contacto-ico{width:auto;height:auto;background:none;border-radius:0;margin-bottom:4px}
+.contacto-ico .ico{width:30px;height:30px}
+.atalhos a{border-radius:4px}
+.etiquetas span{border-radius:3px}
+.aviso{border-left-width:4px}
+.consulta[open]{box-shadow:none}
+.artigo{border-radius:8px}
+.noticia-cartao:hover,a.contacto:hover,.panfleto:hover{transform:none;box-shadow:none}
+.noticia-cartao:hover,.panfleto:hover{border-color:var(--verde)}
+.panfleto-capa{background:var(--verde)}
+.agendar .num{color:var(--azul);font-size:1rem}
+.capa-legenda{border-radius:4px;box-shadow:none;border:1px solid var(--bd)}
