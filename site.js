@@ -11,7 +11,7 @@ const LINGUAS = [
 ];
 /* Versão dos ficheiros: mude este número sempre que atualizar o site,
    para os navegadores irem buscar os ficheiros novos (e não os antigos guardados). */
-const VERSAO = "20261127a";
+const VERSAO = "20261211a";
 let LINGUA = "pt-PT";
 try { LINGUA = sessionStorage.getItem("lingua") || "pt-PT"; } catch (_) {}
 if (!LINGUAS.some(l => l[0] === LINGUA)) LINGUA = "pt-PT";
@@ -68,10 +68,10 @@ const links = MENU.map(([n, f]) =>
 
 document.getElementById("cabecalho").innerHTML = `
 <div class="topbar"><div class="wrap">
-  <span class="so-largo">${ICO.relogio} ${CONFIG.horario}</span>
+  <span class="so-largo">${ICO.relogio} <span data-config="horario">${CONFIG.horario}</span></span>
   <div class="grupo">
-    <a href="tel:${CONFIG.telefoneLink}">${ICO.tel} ${CONFIG.telefone}</a>
-    <a class="so-largo" href="mailto:${CONFIG.email}">${ICO.mail} ${CONFIG.email}</a>
+    <a href="tel:${CONFIG.telefoneLink}" data-config-tel>${ICO.tel} <span data-config="telefone">${CONFIG.telefone}</span></a>
+    <a class="so-largo" href="mailto:${CONFIG.email}" data-config-mail>${ICO.mail} <span data-config="email">${CONFIG.email}</span></a>
   </div>
 </div></div>
 <header class="site"><div class="wrap">
@@ -123,6 +123,12 @@ scriptConta.type = "module";
 scriptConta.src = "conta.js?v=" + VERSAO;
 document.body.appendChild(scriptConta);
 
+/* Conteúdos editáveis pelo secretariado (modo de edição). Ver conteudos.js */
+const scriptConteudos = document.createElement("script");
+scriptConteudos.type = "module";
+scriptConteudos.src = "conteudos.js?v=" + VERSAO;
+document.body.appendChild(scriptConteudos);
+
 document.getElementById("rodape").innerHTML = `
 <footer class="site"><div class="wrap">
   <div class="rod-grid">
@@ -132,13 +138,13 @@ document.getElementById("rodape").innerHTML = `
     </div>
     <div>
       <h4>Contactos</h4>
-      <p class="rod-linha">${ICO.tel}<a href="tel:${CONFIG.telefoneLink}">${CONFIG.telefone}</a></p>
-      <p class="rod-linha">${ICO.mail}<a href="mailto:${CONFIG.email}">${CONFIG.email}</a></p>
-      <p class="rod-linha">${ICO.local}<span>${CONFIG.morada}<br>${CONFIG.codigoPostal}</span></p>
+      <p class="rod-linha">${ICO.tel}<a href="tel:${CONFIG.telefoneLink}" data-config-tel data-config="telefone">${CONFIG.telefone}</a></p>
+      <p class="rod-linha">${ICO.mail}<a href="mailto:${CONFIG.email}" data-config-mail data-config="email">${CONFIG.email}</a></p>
+      <p class="rod-linha">${ICO.local}<span><span data-config="morada">${CONFIG.morada}</span><br><span data-config="codigoPostal">${CONFIG.codigoPostal}</span></span></p>
     </div>
     <div>
       <h4>Horário</h4>
-      <p>${CONFIG.horario}</p>
+      <p data-config="horario">${CONFIG.horario}</p>
       <p>Sábados, domingos e feriados: encerrado</p>
       <a class="livro-reclamacoes" href="${CONFIG.livroReclamacoes}" target="_blank" rel="noopener">
         <img src="${IMG.livroReclamacoes}" alt="Livro de Reclamações" width="110" height="51">
@@ -151,7 +157,7 @@ document.getElementById("rodape").innerHTML = `
     </div>
   </div>
   <div class="rod-fim">
-    <span>&copy; ${new Date().getFullYear()} ${CONFIG.nome}</span>
+    <span>&copy; ${new Date().getFullYear()} ${CONFIG.nome} · <a class="rod-reservada" href="secretariado.html">Área reservada</a></span>
     <span>Emergência: <b>112</b> · SNS 24: <a href="tel:808242424"><b>808 24 24 24</b></a></span>
   </div>
 </div></footer>

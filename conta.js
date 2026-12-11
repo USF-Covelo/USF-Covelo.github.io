@@ -8,9 +8,11 @@
    Os códigos do Firebase e do EmailJS estão no ficheiro configuracao-conta.js */
 import { AUTH_CONFIG } from "./configuracao-conta.js";
 
-/* ===== EQUIPAS DE FAMÍLIA (EDITAR AQUI se a equipa mudar) =====
+/* ===== EQUIPAS DE FAMÍLIA =====
+   Lista de reserva. A lista em uso é a que o secretariado altera no próprio site
+   (Quem Somos → modo de edição → Equipa), que substitui esta ao carregar a página.
    Cada linha: [médico, enfermeiro, secretário clínico]. Deve corresponder à página Quem Somos. */
-const EQUIPAS = [
+let EQUIPAS = [
   ["Dr.ª Alexandra Rabaçal", "Enf.ª Joana Carvalho", "S. C.ª Júlia Silva"],
   ["Dr.ª Andreia Ribeirinho", "Enf.ª Michele Pinto", "S. C. João Paulo"],
   ["Dr.ª Cláudia Conceição", "Enf.ª Carla Alves", "S. C.ª Clara Pereira"],
@@ -30,13 +32,13 @@ let auth = null, db = null, fa = null, fs = null;
 async function iniciarFirebase() {
   if (!configurado) return false;
   if (auth) return true;
-  const [{ initializeApp }, fAuth, fStore] = await Promise.all([
+  const [{ initializeApp, getApps }, fAuth, fStore] = await Promise.all([
     import(SDK + "firebase-app.js"),
     import(SDK + "firebase-auth.js"),
     import(SDK + "firebase-firestore.js")
   ]);
   fa = fAuth; fs = fStore;
-  const app = initializeApp(AUTH_CONFIG.firebase);
+  const app = getApps().length ? getApps()[0] : initializeApp(AUTH_CONFIG.firebase);
   auth = fa.getAuth(app);
   auth.languageCode = "pt";
   db = fs.getFirestore(app);
@@ -203,10 +205,20 @@ async function enviarAvisoNovaConta(dados) {
 }
 
 /* ---------- Cabeçalho: botão Entrar / O meu perfil ---------- */
-function atualizarCabecalho(user) {
+/* Contas do secretariado (coleção "editores") */
+async function eEditor(user) {
+  if (!user || !db) return false;
+  try { return (await fs.getDoc(fs.doc(db, "editores", user.uid))).exists(); }
+  catch (_) { return false; }
+}
+
+async function atualizarCabecalho(user) {
   const link = document.getElementById("conta-link");
   if (!link) return;
-  if (user) {
+  if (user && await eEditor(user)) {
+    link.textContent = "Secretariado";
+    link.href = "secretariado.html";
+  } else if (user) {
     const primeiro = (user.displayName || "").split(" ")[0];
     link.textContent = primeiro ? "Olá, " + primeiro : "O meu perfil";
     link.href = "perfil.html";
@@ -243,7 +255,9 @@ function paginaEntrar() {
   ligarBotaoCMD();
   if (!auth) return avisoNaoConfigurado(form);
 
-  fa.onAuthStateChanged(auth, u => { if (u) location.replace(destinoDepoisDeEntrar()); });
+  fa.onAuthStateChanged(auth, async u => {
+    if (u) location.replace(await eEditor(u) ? "secretariado.html" : destinoDepoisDeEntrar());
+  });
 
   form.addEventListener("submit", async ev => {
     ev.preventDefault();
@@ -386,7 +400,10 @@ function paginaPerfil() {
     uid = u.uid;
     try {
       const s = await fs.getDoc(fs.doc(db, "utentes", uid));
-      if (!s.exists()) return mostrar(msg, "Não encontrámos os dados do seu perfil. Contacte a USF.");
+      if (!s.exists()) {
+        if (await eEditor(u)) return location.replace("secretariado.html");
+        return mostrar(msg, "Não encontrámos os dados do seu perfil. Contacte a USF.");
+      }
       atual = s.data();
       document.getElementById("perfil-nome").textContent = atual.nomeCompleto;
       document.getElementById("perfil-email").textContent = atual.email;
@@ -454,14 +471,14 @@ const escapar = v => String(v ?? "").replace(/[&<>"']/g, ch =>
 
 const SEM_ENFERMEIRO = "Não tenho enfermeiro de família";
 const NAO_SEI_ENFERMEIRO = "Não sei o nome do meu enfermeiro de família";
-const ENFERMEIROS = [...new Set(EQUIPAS.map(e => e[1]))];
+const listaEnfermeiros = () => [...new Set(EQUIPAS.map(e => e[1]).filter(Boolean))];
 const enfermeiroDaEquipa = medico => (EQUIPAS.find(e => e[0] === medico) || [])[1] || "";
 
 function opcoesEnfermeiro(select) {
   select.innerHTML =
     '<option value="" disabled selected>Escolha uma opção</option>' +
     '<optgroup label="Enfermeiros de família da USF Covelo">' +
-    ENFERMEIROS.map(n => `<option value="${n}">${n}</option>`).join("") + "</optgroup>" +
+    listaEnfermeiros().map(n => `<option value="${n}">${n}</option>`).join("") + "</optgroup>" +
     `<optgroup label="Outras opções"><option value="${SEM_ENFERMEIRO}">${SEM_ENFERMEIRO}</option><option value="${NAO_SEI_ENFERMEIRO}">${NAO_SEI_ENFERMEIRO}</option></optgroup>`;
 }
 
@@ -774,6 +791,23 @@ function paginaPedido(pagina) {
   catch (e) { console.error("Não foi possível carregar o Firebase:", e); }
 
   if (auth) fa.onAuthStateChanged(auth, atualizarCabecalho);
+
+  // Equipas e e-mails de destino atualizados pelo secretariado no site (se existirem)
+  if (db) {
+    try {
+      const g = await fs.getDoc(fs.doc(db, "conteudos", "geral"));
+      const d = g.exists() ? g.data() : {};
+      const valido = e => typeof e === "string" && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+      if (valido(d.emailPedidos)) AUTH_CONFIG.emailPedidos = d.emailPedidos;
+      if (valido(d.emailNotificacao)) AUTH_CONFIG.emailNotificacao = d.emailNotificacao;
+    } catch (_) {}
+    try {
+      const s = await fs.getDoc(fs.doc(db, "conteudos", "equipa"));
+      const eq = s.exists() && s.data().equipas;
+      if (Array.isArray(eq) && eq.length)
+        EQUIPAS = eq.map(e => [e.medico?.nome || "", e.enfermeiro?.nome || "", e.secretario?.nome || ""]).filter(e => e[0]);
+    } catch (e) { console.warn("Equipas do site indisponíveis; uso a lista de reserva.", e); }
+  }
 
   const pagina = document.body.dataset.pagina;
   if (pagina === "entrar") paginaEntrar();

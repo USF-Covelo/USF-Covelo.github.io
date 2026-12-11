@@ -2,18 +2,18 @@
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>USF Covelo · Unidade de Saúde Familiar no Porto</title>
 <meta name="description" content="USF Covelo – Unidade de Saúde Familiar no Porto. Consultas, horário, contactos e área pessoal do utente.">
-<link rel="icon" href="favicon.png"><link rel="stylesheet" href="style.css?v=20261127a"></head><body>
+<link rel="icon" href="favicon.png"><link rel="stylesheet" href="style.css?v=20261211a"></head><body>
 <div id="cabecalho"></div>
 
 <h1 class="so-leitores">USF Covelo – Unidade de Saúde Familiar</h1>
-<!-- EDITAR: coloque a fotografia do edifício no repositório com o nome edificio-usf-covelo.jpg
-     (ou escreva outro nome em data-foto). Enquanto não existir, aparece um fundo verde com o logótipo. -->
+<!-- Fotografia do edifício: o secretariado pode pô-la no site (Secretariado → Contactos e horário),
+     ou coloque no repositório um ficheiro com o nome edificio-usf-covelo.jpg. -->
 <div class="boas-vindas"><div class="wrap">
-  <p><b>Olá, seja bem-vindo(a)!</b> Na USF Covelo cuidamos de si e da sua família, com proximidade, em todas as fases da vida.</p>
+  <p data-editavel="boas-vindas"><b>Olá, seja bem-vindo(a)!</b> Na USF Covelo cuidamos de si e da sua família, com proximidade, em todas as fases da vida.</p>
 </div></div>
 <div class="capa" data-foto="edificio-usf-covelo.jpg">
   <div class="sem-foto" aria-hidden="true"><img data-logo alt=""></div>
-  <div class="wrap"><div class="capa-legenda"><b>USF Covelo</b><span>Rua Faria Guimarães, 915/931 · 4200-292 Porto</span></div></div>
+  <div class="wrap"><div class="capa-legenda"><b>USF Covelo</b><span><span data-config="morada">Rua Faria Guimarães, 915/931</span> · <span data-config="codigoPostal">4200-292 Porto</span></span></div></div>
 </div>
 
 <div class="wrap">
@@ -28,7 +28,7 @@
 </div>
 
 <main class="wrap">
-<div class="aviso" id="fechados">
+<div class="aviso" id="fechados" data-editavel="fechados">
   <h2>Quando estamos fechados</h2>
   <p>Onde pode ser atendido numa situação aguda, fora do horário da USF Covelo:</p>
   <div class="cols">
@@ -61,7 +61,7 @@
     <div class="lista-consultas">
       <details class="consulta">
         <summary><span class="t"><b>Saúde Infantil e Juvenil</b><small>Avaliação do crescimento e desenvolvimento</small></span></summary>
-        <div class="corpo">
+        <div class="corpo" data-editavel="consulta-1">
           <p>As consultas programadas de Saúde Infantil e Juvenil servem para efetuar a avaliação do desenvolvimento global (físico e psicológico) das crianças e dos adolescentes.</p>
           <p>O seu enfermeiro e o seu médico de família fazem esse acompanhamento a partir da idade de recém-nascido, apoiando os pais e a criança na prevenção da doença e na promoção da saúde. Recomendamos que estas consultas sejam presenciadas pelo pai e/ou pela mãe, ou responsável legal, desde que devidamente identificado.</p>
           <h4>Em que idades</h4>
@@ -86,7 +86,7 @@
     <div class="lista-consultas">
       <details class="consulta">
         <summary><span class="t"><b>Planeamento Familiar e Saúde da Mulher</b><small>Contraceção, sexualidade saudável e pré-conceção</small></span></summary>
-        <div class="corpo">
+        <div class="corpo" data-editavel="consulta-2">
           <p>Servem para aconselhamento e esclarecimento de dúvidas sobre sexualidade saudável e doenças sexualmente transmissíveis. Destinam-se a mulheres em idade reprodutiva e aos respetivos companheiros.</p>
           <p>Idealmente, a primeira consulta deve ser feita antes do início da vida sexual, para que se possa escolher a tempo o método contracetivo mais adequado.</p>
           <p>A primeira consulta é feita pelo médico e pelo enfermeiro de família; as seguintes podem ser feitas apenas pelo enfermeiro, sempre de forma complementar.</p>
@@ -99,7 +99,7 @@
 
       <details class="consulta">
         <summary><span class="t"><b>Saúde Materna</b><small>Vigilância da gravidez e visita ao recém-nascido</small></span></summary>
-        <div class="corpo">
+        <div class="corpo" data-editavel="consulta-3">
           <p>Acompanhamos a grávida para garantir o seu bem-estar e o do bebé. Se deseja programar uma gravidez, marque uma <b>consulta pré-concecional</b>.</p>
           <div class="destaque-nota">Se está ou julga estar grávida, ligue ou envie e-mail a dizer que está grávida — assim o secretariado pode dar prioridade à marcação. A primeira consulta deve ser, idealmente, até à 8.ª semana após a última menstruação.</div>
           <h4>Como decorre</h4>
@@ -132,7 +132,7 @@
     <div class="lista-consultas">
       <details class="consulta">
         <summary><span class="t"><b>Saúde de Adultos</b><small>Para utentes com 19 ou mais anos</small></span></summary>
-        <div class="corpo">
+        <div class="corpo" data-editavel="consulta-4">
           <p>Destina-se a uma das seguintes situações:</p>
           <ul><li>Utente saudável que pretende fazer um exame global de saúde;</li><li>Utente com doença crónica que precisa de reavaliação.</li></ul>
         </div>
@@ -140,7 +140,7 @@
 
       <details class="consulta">
         <summary><span class="t"><b>Diabetes e Hipertensão</b><small>Consulta de grupos de risco</small></span></summary>
-        <div class="corpo">
+        <div class="corpo" data-editavel="consulta-5">
           <p>O enfarte agudo do miocárdio e o acidente vascular cerebral (AVC) são as principais causas de morte em Portugal e no nosso ACeS.</p>
           <p>A hipertensão e a diabetes aumentam a probabilidade de os vir a ter. Por isso fazemos o rastreio da hipertensão nas consultas, e existe na USF uma consulta própria para estas pessoas, com monitorização periódica e acompanhamento.</p>
         </div>
@@ -148,7 +148,7 @@
 
       <details class="consulta">
         <summary><span class="t"><b>Vigilância Oncológica</b><small>Rastreios do cancro</small></span></summary>
-        <div class="corpo">
+        <div class="corpo" data-editavel="consulta-6">
           <p>Sendo o cancro uma das principais causas de morte em Portugal, é prioritário fazer o seu rastreio.</p>
           <table class="mini-tabela">
             <tr><th>Rastreio</th><th>Para quem</th></tr>
@@ -170,7 +170,7 @@
     <div class="lista-consultas">
       <details class="consulta">
         <summary><span class="t"><b>Consulta Aberta</b><small>Situações agudas, atendidas no próprio dia</small></span></summary>
-        <div class="corpo">
+        <div class="corpo" data-editavel="consulta-7">
           <p>Parte do horário dos médicos e enfermeiros está reservada a utentes que precisam de ser vistos no próprio dia, qualquer que seja a idade ou a situação clínica.</p>
           <div class="destaque-nota">Ligue para o <a href="tel:+351225574810"><b>22 557 4810</b></a> para marcar para o próprio dia. Assim só precisa de chegar à USF 30 minutos antes da hora marcada.</div>
           <h4>Não se destina a</h4>
@@ -186,7 +186,7 @@
 
       <details class="consulta">
         <summary><span class="t"><b>Visita Domiciliária</b><small>Consultas médicas e de enfermagem em casa</small></span></summary>
-        <div class="corpo">
+        <div class="corpo" data-editavel="consulta-8">
           <p>Para utentes que não se conseguem deslocar à USF, dependentes de terceiros ou em situação de doença aguda, validadas pelo médico ou enfermeiro de família (com preenchimento de um documento próprio da USF).</p>
           <h4>Domicílios de enfermagem</h4>
           <p>Observação, acompanhamento e vigilância da situação clínica e outros cuidados de enfermagem em casa.</p>
@@ -207,7 +207,7 @@
     <div class="lista-consultas">
       <details class="consulta">
         <summary><span class="t"><b>Consulta de Enfermagem</b><small>Tratamento de feridas, vacinação e consultas gerais</small></span></summary>
-        <div class="corpo">
+        <div class="corpo" data-editavel="consulta-9">
           <!-- EDITAR: complete com a informação da USF (dias, horários, o que trazer) -->
           <p>Consulta feita pelo seu enfermeiro de família. Para marcar, indique o enfermeiro em vez do médico.</p>
           <h4>Tratamento de feridas</h4>
@@ -229,7 +229,7 @@
     <div class="lista-consultas">
       <details class="consulta">
         <summary><span class="t"><b>Atestado para a Carta de Condução</b><small>Marcação no secretariado clínico</small></span></summary>
-        <div class="corpo">
+        <div class="corpo" data-editavel="consulta-10">
           <p>O atestado pode ser passado por qualquer médico no exercício da sua profissão, nos termos do art.º 25.º do RHLC. Deve pedir no secretariado clínico uma consulta específica para este fim — <b>na Consulta Aberta não se passam estes atestados</b>.</p>
           <h4>O que trazer</h4>
           <ul>
@@ -246,7 +246,7 @@
 <section id="nao-fazemos">
   <h2>O que <span class="nao">não</span> nos compete</h2>
   <p class="sub">Para que saiba sempre a quem se dirigir, estes são pedidos que a USF Covelo não realiza.</p>
-  <ul class="nao-fazemos">
+  <ul class="nao-fazemos" data-lista="nao-fazemos">
     <li><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg><div><b>Atendimento de urgência:</b> Em caso de acidente ou emergência médica, contacte o 112 ou dirija-se diretamente às urgências do hospital.</div></li>
     <li><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg><div><b>Papelada de seguradoras e privados:</b> Não preenchemos formulários nem relatórios para entidades privadas.</div></li>
     <li><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg><div><b>Passagem de exames pedidos fora da USF:</b> O seu médico de família reserva-se o direito de não transcrever exames ou análises pedidos por médicos privados, seguradoras, medicina do trabalho ou consultas hospitalares, caso não concorde com a sua necessidade clínica. <span class="base-legal">Enquadramento legal: <a href="https://diariodarepublica.pt/dr/detalhe/despacho/12876-c-2024-893982660" target="_blank" rel="noopener">Despacho n.º 12876-C/2024, de 29 de outubro</a> (n.º 7).</span></div></li>
@@ -264,9 +264,9 @@
   </div>
   <p class="sub" style="margin-top:30px">A marcação pode ser feita por iniciativa sua ou do profissional de saúde que o acompanha:</p>
   <div class="agendar">
-    <div class="card"><div class="num">1.</div><h3>Por sua iniciativa</h3>
+    <div class="card" data-editavel="agendar-1"><div class="num">1.</div><h3>Por sua iniciativa</h3>
       <p>Sempre que achar que precisa de uma nova consulta, ou queira antecipar uma que já tem marcada. Ligue para o <a href="tel:+351225574810">22 557 4810</a>, faça o <a data-forms href="marcar-consulta.html">pedido de marcação online</a> ou dirija-se ao secretariado.</p></div>
-    <div class="card"><div class="num">2.</div><h3>Por iniciativa do profissional de saúde</h3>
+    <div class="card" data-editavel="agendar-2"><div class="num">2.</div><h3>Por iniciativa do profissional de saúde</h3>
       <p>Se tem problemas de saúde crónicos ou está em acompanhamento regular, no fim de cada consulta o seu médico ou enfermeiro de família entrega-lhe um documento com a data e a hora da próxima.</p></div>
   </div>
 </section>
@@ -275,14 +275,14 @@
   <div class="onde">
     <div class="card">
       <h3>Onde estamos</h3>
-      <p>Rua Faria Guimarães, 915/931<br>4200-292 Porto</p>
+      <p><span data-config="morada">Rua Faria Guimarães, 915/931</span><br><span data-config="codigoPostal">4200-292 Porto</span></p>
       <p><a href="contactos.html">Ver no mapa →</a></p>
     </div>
-    <div class="card">
+    <div class="card" data-editavel="horario-inicio">
       <h3>Horário de funcionamento</h3>
       <table><tr><td>Segunda a sexta</td><td>08h00 – 20h00</td></tr>
       <tr><td>Sábados, domingos e feriados</td><td>Encerrado</td></tr></table>
-      <p style="margin-top:12px"><a href="#fechados">Onde ser atendido quando estamos fechados →</a></p>
+      <p class="mt-12"><a href="#fechados">Onde ser atendido quando estamos fechados →</a></p>
     </div>
   </div>
 </section>
@@ -293,5 +293,5 @@
 </section>
 </main>
 <div id="rodape"></div>
-<script src="noticias.js?v=20261127a"></script>
-<script src="site.js?v=20261127a"></script></body></html>
+<script src="noticias.js?v=20261211a"></script>
+<script src="site.js?v=20261211a"></script></body></html>

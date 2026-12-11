@@ -1,6 +1,10 @@
 /* Traduções (es) do site da USF Covelo. Cada linha: "texto em português": "tradução". */
 window.TRADUCAO = {
  textos: {
+ "Área reservada": "Área reservada",
+ "Secretariado": "Secretaría",
+ "A carregar…": "Cargando…",
+ "Vídeo": "Vídeo",
  "Início": "Inicio",
  "Quem Somos": "Quiénes somos",
  "Funcionamento": "Funcionamiento",

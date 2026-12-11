@@ -1,5 +1,7 @@
 /* =====================================================================
-   NOTÍCIAS DA USF COVELO (EDITAR AQUI)
+   NOTÍCIAS DA USF COVELO
+   MANEIRA FÁCIL: o secretariado acrescenta e altera notícias no próprio site
+   (Secretariado → Notícias). Esta lista só serve de base às notícias antigas.
    Para acrescentar uma notícia, copie um bloco { … } inteiro, cole-o na
    lista e altere os dados. As notícias aparecem ordenadas pela data
    (a mais recente primeiro).
@@ -18,7 +20,7 @@
         { instagram: "endereço de uma publicação ou reel do Instagram" }
    Os ficheiros de imagem e de vídeo têm de estar no repositório, ao lado das páginas.
    ===================================================================== */
-const NOTICIAS = [
+const NOTICIAS_BASE = [
   {
     id: "gasa-ribadouro",
     titulo: "Os médicos da USF Covelo voltam ao Ribadouro para projeto de apoio à saúde do adolescente - GASA",
@@ -84,7 +86,14 @@ function cartaoNoticia(n) {
 }
 
 /* Corpo da notícia: parágrafos, subtítulos, listas, vídeo e Instagram */
+function idYoutube(url) {
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+  return m ? m[1] : "";
+}
 function htmlVideo(n) {
+  const yt = idYoutube(n.video);
+  if (yt) return `<div class="artigo-youtube"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="Vídeo" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture"></iframe></div>`;
+  if (/instagram\.com\//.test(n.video)) return htmlInstagram(n.video);
   return `<video class="artigo-video" controls preload="metadata" playsinline${n.capa ? ` poster="${n.capa}"` : ""}><source src="${n.video}" type="video/mp4">O seu navegador não consegue mostrar este vídeo.</video>`;
 }
 
@@ -97,8 +106,11 @@ function htmlInstagram(url) {
 }
 
 function htmlCorpo(n) {
+  // Notícias escritas no próprio site (modo de edição do secretariado)
+  if (typeof n.corpoHtml === "string")
+    return n.corpoHtml + (n.video ? htmlVideo(n) : "") + (n.instagram ? htmlInstagram(n.instagram) : "");
   let videoMostrado = false;
-  const partes = n.texto.map(b => {
+  const partes = (n.texto || []).map(b => {
     if (typeof b === "string") return `<p>${b}</p>`;
     if (b.titulo) return `<h2 class="artigo-subtitulo">${b.titulo}</h2>`;
     if (b.lista) return `<ul class="artigo-lista">${b.lista.map(item => {
@@ -113,6 +125,7 @@ function htmlCorpo(n) {
 }
 
 function renderNoticias() {
+  const NOTICIAS = (window.NOTICIAS_SITE || NOTICIAS_BASE).filter(n => !n.apagada);
   NOTICIAS.sort((a, b) => b.data.localeCompare(a.data));
   // Página inicial: as 3 mais recentes
   const inicio = document.getElementById("ultimas-noticias");
@@ -127,7 +140,10 @@ function renderNoticias() {
   const artigo = document.getElementById("artigo-noticia");
   if (artigo) {
     const id = new URLSearchParams(location.search).get("id");
-    const n = NOTICIAS.find(x => x.id === id) || NOTICIAS[0];
+    let n = NOTICIAS.find(x => x.id === id);
+    // Notícia criada no site: espera pelos dados (chegam logo a seguir)
+    if (!n && id && !window.NOTICIAS_SITE) { artigo.innerHTML = '<p class="sub">A carregar…</p>'; return; }
+    n = n || NOTICIAS[0];
     if (!n) { artigo.innerHTML = '<p class="sub">Notícia não encontrada.</p>'; return; }
     document.title = n.titulo + " · USF Covelo";
     artigo.innerHTML = `

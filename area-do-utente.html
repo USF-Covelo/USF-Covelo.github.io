@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Área do Utente · USF Covelo</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="style.css?v=20261127a"></head><body>
+<title>Área do Utente · USF Covelo</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="style.css?v=20261211a"></head><body>
 <div id="cabecalho"></div>
 <div class="page-title"><div class="wrap"><h1>Área do Utente</h1></div></div>
 <main class="wrap">
@@ -16,7 +16,7 @@
   <h2>Direitos e Deveres</h2>
   <p class="sub">Os direitos e deveres dos utentes do Serviço Nacional de Saúde.</p>
   <div class="dois-cartoes">
-    <div class="card direitos"><h3>Direitos do Utente</h3>
+    <div class="card direitos" data-editavel="direitos"><h3>Direitos do Utente</h3>
       <ul>
         <li><b>Acesso e Equidade:</b> Receber cuidados de saúde adequados à sua situação clínica, com prontidão, qualidade técnica e sem qualquer tipo de discriminação.</li>
         <li><b>Informação e Consentimento:</b> Ser informado de forma clara, verdadeira e acessível sobre o seu estado de saúde, alternativas de tratamento e evolução provável, podendo aceitar ou recusar livremente qualquer prestação de cuidados (consentimento informado).</li>
@@ -25,7 +25,7 @@
         <li><b>Acompanhamento:</b> Beneficiar da presença de um acompanhante nas consultas, serviços de urgência ou internamentos, nos termos legalmente previstos.</li>
         <li><b>Participação e Reclamação:</b> Apresentar sugestões, elogios ou reclamações relativamente ao funcionamento dos serviços, bem como obter resposta célere e fundamentada.</li>
       </ul></div>
-    <div class="card deveres"><h3>Deveres do Utente</h3>
+    <div class="card deveres" data-editavel="deveres"><h3>Deveres do Utente</h3>
       <ul>
         <li><b>Responsabilidade pela Saúde:</b> Zelar pelo seu estado de saúde, procurando garantir o mais completo restabelecimento e participando ativamente na promoção da sua própria saúde.</li>
         <li><b>Colaboração e Transparência:</b> Fornecer aos profissionais de saúde todas as informações necessárias, completas e verdadeiras sobre o seu historial clínico, sintomas e medicação habitual, para a obtenção de um diagnóstico correto e tratamento adequado.</li>
@@ -39,8 +39,8 @@
 <section id="compromissos">
   <h2>Os nossos compromissos</h2>
   <p class="sub">A USF Covelo estabelece os seguintes compromissos:</p>
-  <div class="compromisso-destaque">Todos os doentes inscritos na USF Covelo terão um Médico de Família Especialista em Medicina Geral e Familiar e um Enfermeiro de Família.</div>
-  <div class="compromissos">
+  <div class="compromisso-destaque" data-editavel="compromisso-destaque">Todos os doentes inscritos na USF Covelo terão um Médico de Família Especialista em Medicina Geral e Familiar e um Enfermeiro de Família.</div>
+  <div class="compromissos" data-lista="compromissos">
     <div class="card compromisso"><h3>Compromisso com a Liberdade de Escolha</h3>
       <ul>
         <li>Estar inscrito na USF Covelo pressupõe empatia com o seu Médico e/ou Enfermeiro de família.</li>
@@ -78,8 +78,7 @@
 <section id="educacao">
   <h2>Educação para a Saúde</h2>
   <p class="sub">Panfletos informativos elaborados pela equipa da USF Covelo. Pode abri-los, guardá-los ou imprimi-los.</p>
-  <!-- EDITAR: para acrescentar um panfleto, copie um bloco <a class="panfleto">, e coloque no repositório o PDF e a imagem de capa com os mesmos nomes -->
-  <div class="panfletos">
+  <div class="panfletos" id="panfletos-lista">
     <a class="panfleto" href="panfleto-antibioticos.pdf" target="_blank" rel="noopener">
       <img src="panfleto-antibioticos.jpg" alt="Panfleto: Uso Racional de Antibióticos" loading="lazy" width="420" height="594">
       <span class="panfleto-texto"><b>Uso Racional de Antibióticos</b><small>Cuidados a ter com estes medicamentos</small><span class="ligacao-seta">Abrir panfleto (PDF)&nbsp;→</span></span>
@@ -116,4 +115,4 @@
 </section>
 </main>
 <div id="rodape"></div>
-<script src="site.js?v=20261127a"></script></body></html>
+<script src="site.js?v=20261211a"></script></body></html>

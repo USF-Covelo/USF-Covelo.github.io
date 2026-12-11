@@ -44,5 +44,44 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if autenticado() && resource.data.uid == request.auth.uid;
     }
+
+    /* ===== CONTEÚDOS DO SITE (modo de edição do secretariado) ===== */
+    // Contas do secretariado: um documento por pessoa, com o UID como nome.
+    // Criam-se só na consola do Firebase (o site não consegue criar editores).
+    function eEditor() {
+      return autenticado() && exists(/databases/$(database)/documents/editores/$(request.auth.uid));
+    }
+    match /editores/{uid} {
+      allow read: if dono(uid);
+      allow write: if false;
+    }
+    // Textos das páginas, equipa, panfletos e contactos: todos leem, só o secretariado altera
+    match /conteudos/{id} {
+      allow read: if true;
+      allow write: if eEditor();
+    }
+    match /noticias/{id} {
+      allow read: if true;
+      allow write: if eEditor();
+    }
+    match /imagens/{id} {
+      allow read: if true;
+      allow create, update: if eEditor() && request.resource.data.dados is string
+        && request.resource.data.dados.size() < 1000000;
+      allow delete: if eEditor();
+    }
+    match /ficheiros/{id} {
+      allow read: if true;
+      allow write: if eEditor();
+      match /partes/{parte} {
+        allow read: if true;
+        allow write: if eEditor();
+      }
+    }
+    // Histórico de alterações (para repor versões anteriores)
+    match /versoes/{id} {
+      allow read, create: if eEditor();
+      allow update, delete: if false;
+    }
   }
 }
