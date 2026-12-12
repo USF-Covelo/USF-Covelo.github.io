@@ -13,7 +13,26 @@ const configurado = !String(AUTH_CONFIG.firebase.apiKey).includes("COLE_AQUI");
 const PAGINA = ((location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "")) || "index";
 const CACHE = "usf-conteudos-v1:";
 
-let db = null, auth = null, fs = null, fa = null, utilizador = null, editor = false;
+let db = null, auth = null, fs = null, fa = null, utilizador = null, editor = false, emailAutorizado = false;
+
+/* E-mails do secretariado com acesso ao modo de edição.
+   Outros e-mails acrescentam-se no próprio site: Secretariado → Acessos.
+   (Esta lista tem de ser igual à de firestore.rules.) */
+const EMAILS_BASE = ["rui.lima@ulssjoao.min-saude.pt"];
+const normalizar = e => String(e || "").trim().toLowerCase();
+async function lerListaEmails() {
+  try { const s = await fs.getDoc(fs.doc(db, "acessos", "emails")); return s.exists() ? (s.data().lista || []).map(normalizar) : []; }
+  catch (_) { return []; }
+}
+/* Devolve { editor, autorizado }: autorizado = e-mail na lista (mesmo que ainda não confirmado) */
+async function verificarEditor(u) {
+  if (!u) return { editor: false, autorizado: false };
+  try { if ((await fs.getDoc(fs.doc(db, "editores", u.uid))).exists()) return { editor: true, autorizado: true }; } catch (_) {}
+  const email = normalizar(u.email);
+  if (!email) return { editor: false, autorizado: false };
+  const autorizado = EMAILS_BASE.includes(email) || (await lerListaEmails()).includes(email);
+  return { editor: autorizado && u.emailVerified, autorizado };
+}
 let resolverPronto;
 const pronto = new Promise(r => (resolverPronto = r));
 
@@ -263,8 +282,7 @@ async function iniciar() {
 
   fa.onAuthStateChanged(auth, async u => {
     utilizador = u;
-    editor = false;
-    if (u) { try { editor = (await fs.getDoc(fs.doc(db, "editores", u.uid))).exists(); } catch (_) {} }
+    ({ editor, autorizado: emailAutorizado } = await verificarEditor(u));
     if (PAGINA === "secretariado") paginaSecretariado();
     if (editor) mostrarBarra(); else removerBarra();
   });
@@ -308,6 +326,7 @@ function mostrarBarra() {
       ${caixaPanfletos ? '<button type="button" class="ed-b" data-acao="panfletos">Panfletos</button>' : ""}
       <button type="button" class="ed-b" data-acao="noticias">Notícias</button>
       <button type="button" class="ed-b" data-acao="contactos">Contactos e horário</button>
+      <button type="button" class="ed-b" data-acao="acessos">Acessos</button>
       <button type="button" class="ed-b" data-acao="historico">Histórico</button>
       <button type="button" class="ed-b" data-acao="ajuda">Ajuda</button>
       <button type="button" class="ed-b ed-discreto" data-acao="sair">Sair</button>
@@ -329,7 +348,7 @@ function mostrarBarra() {
       recolher: () => { const r = barra.classList.toggle("recolhida"); sessionStorage.setItem("barraRecolhida", r ? "1" : ""); },
       editar: entrarEdicao, cancelar: cancelarEdicao, publicar: publicarTextos, repor: reporBloco,
       equipa: painelEquipa, panfletos: painelPanfletos, noticias: painelNoticias, contactos: painelContactos,
-      historico: painelHistorico, ajuda: painelAjuda,
+      historico: painelHistorico, ajuda: painelAjuda, acessos: painelAcessos,
       sair: async () => { if (await confirmar("Terminar a sessão do secretariado?")) { sessionStorage.removeItem("modoEdicao"); await fa.signOut(auth); location.reload(); } }
     };
     acoes[b.dataset.acao] && acoes[b.dataset.acao]();
@@ -916,6 +935,45 @@ function editarNoticia(n) {
   abrirPainel(nova ? "Nova notícia" : "Editar notícia", f, { largo: true });
 }
 
+/* ---------- Painel: Acessos (quem pode alterar o site) ---------- */
+async function painelAcessos() {
+  let lista = await lerListaEmails();
+  const f = el(`<form class="ed-form">
+    <p class="ed-ajuda">E-mails que podem entrar na Área reservada e alterar o site. A pessoa cria a sua palavra-passe em
+    <b>usf-covelo.github.io/secretariado.html</b> → «Primeira vez? Criar conta» e confirma o e-mail na mensagem que recebe.</p>
+    <ul class="ed-noticias"></ul>
+    <div class="ed-duas"><label>Acrescentar e-mail<input name="novo" type="email" placeholder="nome.apelido@ulssjoao.min-saude.pt"></label></div>
+    <div class="ed-acoes"><span class="ed-msg"></span><button type="button" class="ed-b" data-fechar>Fechar</button><button class="ed-b ed-principal">Acrescentar</button></div></form>`);
+  const ul = $("ul", f);
+  const desenhar = () => {
+    ul.innerHTML = EMAILS_BASE.map(e => `<li><span><b>${esc(e)}</b><small>Acesso permanente (definido no código)</small></span></li>`).join("")
+      + lista.filter(e => !EMAILS_BASE.includes(e)).map(e => `<li data-e="${esc(e)}"><span><b>${esc(e)}</b></span><span class="ed-pessoa-botoes"><button type="button" class="ed-mini perigo" data-a="tirar">Retirar acesso</button></span></li>`).join("");
+  };
+  const gravar = async (nova, descricao) => {
+    await guardarDoc("acessos", "emails", () => ({ lista: nova }), descricao);
+    lista = nova; desenhar();
+  };
+  desenhar();
+  $("[data-fechar]", f).onclick = fecharPainel;
+  ul.addEventListener("click", async ev => {
+    const b = ev.target.closest("[data-a=tirar]");
+    if (!b) return;
+    const e = b.closest("li").dataset.e;
+    if (normalizar(utilizador.email) === e && !(await confirmar("Este é o seu próprio e-mail. Se o retirar, deixa de poder alterar o site. Continuar?"))) return;
+    if (!(await confirmar(`Retirar o acesso de ${e}?`))) return;
+    try { await gravar(lista.filter(x => x !== e), "Acesso retirado: " + e); } catch (er) { $(".ed-msg", f).textContent = erroAmigavel(er); }
+  });
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const e = normalizar(f.novo.value);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return ($(".ed-msg", f).textContent = "Escreva um e-mail válido.");
+    if (lista.includes(e) || EMAILS_BASE.includes(e)) return ($(".ed-msg", f).textContent = "Esse e-mail já tem acesso.");
+    try { await gravar([...lista, e], "Acesso dado: " + e); f.novo.value = ""; $(".ed-msg", f).textContent = ""; avisar("Acesso dado a " + e + ".", "ok"); }
+    catch (er) { $(".ed-msg", f).textContent = erroAmigavel(er); }
+  });
+  abrirPainel("Acessos do secretariado", f, { largo: true });
+}
+
 /* ---------- Painel: Histórico ---------- */
 async function painelHistorico() {
   const c = el(`<div class="ed-form"><p class="ed-ajuda">Últimas alterações publicadas. «Repor» volta a pôr o conteúdo como estava <b>antes</b> dessa alteração.</p><ul class="ed-noticias"><li>A carregar…</li></ul></div>`);
@@ -967,7 +1025,11 @@ let secretariadoIniciado = false;
 function paginaSecretariado() {
   const entrar = $("#sec-entrar"), painel = $("#sec-painel"), semAcesso = $("#sec-sem-acesso");
   if (!entrar) return;
-  entrar.hidden = !!utilizador; painel.hidden = !editor; semAcesso.hidden = !utilizador || editor;
+  const porConfirmar = !!utilizador && !editor && emailAutorizado;
+  entrar.hidden = !!utilizador; painel.hidden = !editor;
+  semAcesso.hidden = !utilizador || editor || porConfirmar;
+  $("#sec-confirmar").hidden = !porConfirmar;
+  if (porConfirmar) $("#sec-email-confirmar").textContent = utilizador.email || "";
   if (utilizador && !editor) { $("#sec-uid").textContent = utilizador.uid; $("#sec-email").textContent = utilizador.email || ""; }
   if (editor) $("#sec-quem").textContent = utilizador.email || "";
   if (secretariadoIniciado) return;
@@ -977,8 +1039,46 @@ function paginaSecretariado() {
     ev.preventDefault();
     const msg = $("#sec-msg");
     msg.textContent = "A entrar…"; msg.className = "msg";
-    try { await fa.signInWithEmailAndPassword(auth, f.email.value.trim(), f.palavra.value); msg.textContent = ""; }
-    catch (e) { msg.textContent = /invalid|wrong|not-found|credential/.test(e.code || "") ? "E-mail ou palavra-passe errados." : "Não foi possível entrar (" + (e.code || e.message) + ")."; msg.className = "msg erro"; }
+    try {
+      if (f.dataset.modo === "criar") {
+        if (f.palavra.value.length < 8) throw { code: "curta" };
+        if (f.palavra.value !== f.palavra2.value) throw { code: "diferentes" };
+        const cred = await fa.createUserWithEmailAndPassword(auth, f.email.value.trim(), f.palavra.value);
+        await fa.sendEmailVerification(cred.user).catch(() => {});
+      } else await fa.signInWithEmailAndPassword(auth, f.email.value.trim(), f.palavra.value);
+      msg.textContent = "";
+    }
+    catch (e) {
+      const c = e.code || "";
+      msg.textContent = c === "curta" ? "A palavra-passe tem de ter pelo menos 8 caracteres."
+        : c === "diferentes" ? "As duas palavras-passe não são iguais."
+        : /email-already-in-use/.test(c) ? "Já existe uma conta com este e-mail. Use «Entrar» (ou «Esqueceu-se da palavra-passe?»)."
+        : /weak-password/.test(c) ? "Palavra-passe demasiado fraca. Use pelo menos 8 caracteres, com letras e números."
+        : /invalid|wrong|not-found|credential/.test(c) ? "E-mail ou palavra-passe errados."
+        : "Não foi possível continuar (" + (c || e.message) + ").";
+      msg.className = "msg erro";
+    }
+  });
+  $("#sec-criar").addEventListener("click", () => {
+    const criar = f.dataset.modo !== "criar";
+    f.dataset.modo = criar ? "criar" : "";
+    $("#sec-palavra2").hidden = !criar;
+    f.palavra2.required = criar;
+    f.palavra.autocomplete = criar ? "new-password" : "current-password";
+    $("button[type=submit]", f).textContent = criar ? "Criar conta" : "Entrar";
+    $("#sec-criar").textContent = criar ? "Já tenho conta: entrar" : "Primeira vez? Criar conta";
+    $("#sec-titulo-form").textContent = criar ? "Criar conta do secretariado" : "Secretariado da USF Covelo";
+  });
+  $("#sec-reenviar").addEventListener("click", async () => {
+    try { await fa.sendEmailVerification(auth.currentUser); $("#sec-msg-confirmar").textContent = "Enviámos de novo. Veja também a pasta de spam / lixo."; }
+    catch (e) { $("#sec-msg-confirmar").textContent = "Não foi possível enviar (" + (e.code || e.message) + "). Espere uns minutos e tente de novo."; }
+  });
+  $("#sec-ja-confirmei").addEventListener("click", async () => {
+    try { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); } catch (_) {}
+    utilizador = auth.currentUser;
+    ({ editor, autorizado: emailAutorizado } = await verificarEditor(utilizador));
+    if (editor) { paginaSecretariado(); mostrarBarra(); }
+    else $("#sec-msg-confirmar").textContent = "O e-mail ainda não aparece como confirmado. Abra a ligação da mensagem que recebeu e carregue outra vez aqui.";
   });
   $("#sec-esqueci").addEventListener("click", async () => {
     const email = f.email.value.trim();
@@ -990,7 +1090,7 @@ function paginaSecretariado() {
   document.addEventListener("click", ev => {
     const b = ev.target.closest("[data-sec]");
     if (!b) return;
-    ({ noticias: painelNoticias, contactos: painelContactos, historico: painelHistorico, ajuda: painelAjuda,
+    ({ noticias: painelNoticias, contactos: painelContactos, historico: painelHistorico, ajuda: painelAjuda, acessos: painelAcessos,
        sair: async () => { await fa.signOut(auth); location.reload(); } })[b.dataset.sec]?.();
   });
 }

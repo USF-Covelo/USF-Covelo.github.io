@@ -15,7 +15,7 @@ import { AUTH_CONFIG } from "./configuracao-conta.js";
 let EQUIPAS = [
   ["Dr.ª Alexandra Rabaçal", "Enf.ª Joana Carvalho", "S. C.ª Júlia Silva"],
   ["Dr.ª Andreia Ribeirinho", "Enf.ª Michele Pinto", "S. C. João Paulo"],
-  ["Dr.ª Cláudia Conceição", "Enf.ª Carla Alves", "S. C.ª Clara Pereira"],
+  ["Dr.ª Cláudia Conceição", "Enf.ª Carla Alves", "S. C.ª Dalva Alves"],
   ["Dr.ª Cristina Bacelar", "Enf.ª Mª João Amorim", "S. C.ª Júlia Silva"],
   ["Dr. Gonçalo Gomes Pereira", "Enf.ª Patrícia Santos", "S. C. Rui Lima"],
   ["Dr.ª Joana Moreira", "Enf.ª Joana Coelho", "S. C.ª Mónica Lia"],
@@ -206,10 +206,17 @@ async function enviarAvisoNovaConta(dados) {
 
 /* ---------- Cabeçalho: botão Entrar / O meu perfil ---------- */
 /* Contas do secretariado (coleção "editores") */
+const EMAILS_SECRETARIADO = ["rui.lima@ulssjoao.min-saude.pt"]; // igual a conteudos.js e firestore.rules
 async function eEditor(user) {
   if (!user || !db) return false;
-  try { return (await fs.getDoc(fs.doc(db, "editores", user.uid))).exists(); }
-  catch (_) { return false; }
+  try { if ((await fs.getDoc(fs.doc(db, "editores", user.uid))).exists()) return true; } catch (_) {}
+  const email = String(user.email || "").toLowerCase();
+  if (!email || !user.emailVerified) return false;
+  if (EMAILS_SECRETARIADO.includes(email)) return true;
+  try {
+    const s = await fs.getDoc(fs.doc(db, "acessos", "emails"));
+    return s.exists() && (s.data().lista || []).map(e => String(e).toLowerCase()).includes(email);
+  } catch (_) { return false; }
 }
 
 async function atualizarCabecalho(user) {
@@ -237,6 +244,13 @@ function destinoDepoisDeEntrar() {
 function ligarBotaoCMD() {
   const b = document.getElementById("btn-cmd");
   if (!b) return;
+  // Enquanto a Chave Móvel Digital não estiver ligada, o botão não aparece
+  if (!(AUTH_CONFIG.chaveMovelDigital && AUTH_CONFIG.chaveMovelDigital.ativo)) {
+    b.hidden = true;
+    const sep = b.parentElement.querySelector(".separador");
+    if (sep) sep.hidden = true;
+    return;
+  }
   b.addEventListener("click", () => {
     const cmd = AUTH_CONFIG.chaveMovelDigital;
     if (cmd.ativo && cmd.url) { location.href = cmd.url; return; }

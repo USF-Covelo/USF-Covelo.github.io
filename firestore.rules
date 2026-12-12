@@ -48,8 +48,21 @@ service cloud.firestore {
     /* ===== CONTEÚDOS DO SITE (modo de edição do secretariado) ===== */
     // Contas do secretariado: um documento por pessoa, com o UID como nome.
     // Criam-se só na consola do Firebase (o site não consegue criar editores).
+    // Também têm acesso os e-mails confirmados que estão nesta lista
+    // ou na lista do site (Área reservada → Acessos, documento acessos/emails).
+    function emailAutorizado() {
+      return autenticado()
+        && request.auth.token.email_verified == true
+        && (request.auth.token.email.lower() in ['rui.lima@ulssjoao.min-saude.pt']
+            || (exists(/databases/$(database)/documents/acessos/emails)
+                && request.auth.token.email.lower() in get(/databases/$(database)/documents/acessos/emails).data.lista));
+    }
     function eEditor() {
-      return autenticado() && exists(/databases/$(database)/documents/editores/$(request.auth.uid));
+      return autenticado() && (exists(/databases/$(database)/documents/editores/$(request.auth.uid)) || emailAutorizado());
+    }
+    match /acessos/{id} {
+      allow read: if autenticado();
+      allow write: if eEditor();
     }
     match /editores/{uid} {
       allow read: if dono(uid);

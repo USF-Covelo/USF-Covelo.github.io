@@ -14,28 +14,29 @@ Entrada: **https://usf-covelo.github.io/secretariado.html** (também há a liga�
 
 Sem este passo, o secretariado vê a mensagem «Sem autorização para guardar».
 
-## 2. Criar a conta de cada pessoa do secretariado
+## 2. Dar acesso a uma pessoa do secretariado
 
-**a) Criar a conta (e-mail e palavra-passe)**
+O acesso é dado pelo e-mail. O e-mail **rui.lima@ulssjoao.min-saude.pt** já tem acesso no código.
 
-1. Consola do Firebase → **Authentication** → **Users** → **Add user**.
-2. Escreva o e-mail da pessoa e uma palavra-passe provisória → **Add user**.
-3. Copie o **User UID** que aparece na lista (ex.: `aB3dE5fG7h…`).
+**Para acrescentar outra pessoa:**
 
-**b) Dar-lhe acesso ao modo de edição**
+1. Alguém que já tenha acesso abre a Área reservada.
+2. Carrega em **Acessos**.
+3. Escreve o e-mail da pessoa e carrega em **Acrescentar**.
 
-1. Consola do Firebase → **Firestore Database** → **Dados**.
-2. Se ainda não existir a coleção `editores`: **Iniciar coleção** → ID da coleção: `editores`.
-3. **ID do documento:** cole o **User UID** (exatamente igual).
-4. Acrescente um campo: `nome` (string) → nome da pessoa (ex.: `Júlia Silva`). → **Guardar**.
+**Primeira entrada da pessoa:**
 
-**Atalho:** se a pessoa entrar em `secretariado.html` antes de ter acesso, a página mostra-lhe o UID para enviar a quem gere o site.
+1. Abre `https://usf-covelo.github.io/secretariado.html`.
+2. Carrega em **«Primeira vez? Criar conta»**.
+3. Escreve o e-mail e escolhe uma palavra-passe.
+4. Recebe uma mensagem de confirmação e abre a ligação que vem nela. Se não a encontrar, deve ver também a pasta de spam.
+5. Volta à página e carrega em **«Já confirmei»**.
 
-**c) Primeira entrada**
+Se a pessoa já tiver conta com esse e-mail, entra normalmente. Se não souber a palavra-passe, usa «Esqueceu-se da palavra-passe?».
 
-A pessoa entra em `secretariado.html` e carrega em «Esqueceu-se da palavra-passe?» para escolher a sua própria palavra-passe.
+**Retirar acesso:** Área reservada → **Acessos** → **Retirar acesso**.
 
-**Retirar acesso:** apague o documento dessa pessoa em `editores` (e, se quiser, a conta em Authentication).
+**Método antigo:** quem tiver um documento com o seu UID na coleção `editores` do Firestore também tem acesso.
 
 ## 3. O que o secretariado pode alterar
 
